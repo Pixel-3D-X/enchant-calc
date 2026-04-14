@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enchant Calculator — Vanilla + NeoEnchant+ + BeyondEnchant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a0f;
+  --surface: #0c1520;
+  --surface2: #101d2e;
+  --border: #1a2d44;
+  --border2: #224060;
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.15);
+  --amber-glow: rgba(245,166,35,0.08);
+  --cyan: #36c5f0;
+  --cyan-dim: rgba(54,197,240,0.12);
+  --red: #ff5252;
+  --red-dim: rgba(255,82,82,0.12);
+  --green: #00e87a;
+  --green-dim: rgba(0,232,122,0.12);
+  --purple: #bb86fc;
+  --purple-dim: rgba(187,134,252,0.12);
+  --text: #d8c8a8;
+  --text2: #8898b0;
+  --text3: #445566;
+  --neo: #a78bfa;
+  --beyond: #f59e0b;
+  --vanilla: #60a5fa;
+  --font-display: 'Cinzel Decorative', serif;
+  --font-ui: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);font-size:15px;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(245,166,35,0.04) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 100%,rgba(54,197,240,0.03) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* ── Header ── */
+header{position:sticky;top:0;z-index:100;background:rgba(6,10,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem}
+.header-inner{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;height:58px}
+.logo{font-family:var(--font-display);font-size:1.1rem;color:var(--amber);text-shadow:0 0 20px rgba(245,166,35,0.4);white-space:nowrap;letter-spacing:0.02em}
+.logo span{color:var(--cyan);font-size:0.75rem;font-family:var(--font-mono);display:block;margin-top:2px;text-shadow:none}
+.tab-bar{display:flex;gap:4px;margin-left:auto}
+.tab-btn{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--font-ui);font-size:13px;font-weight:600;letter-spacing:0.05em;padding:6px 20px;cursor:pointer;transition:all 0.2s;text-transform:uppercase}
+.tab-btn:hover{border-color:var(--amber);color:var(--amber)}
+.tab-btn.active{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+.badge-neo{background:rgba(167,139,250,0.2);color:var(--neo);border:1px solid rgba(167,139,250,0.3);border-radius:4px;font-size:10px;padding:1px 5px;font-family:var(--font-mono);margin-left:6px}
+.badge-beyond{background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);border-radius:4px;font-size:10px;padding:1px 5px;font-family:var(--font-mono);margin-left:4px}
+
+/* ── Layout ── */
+.main-layout{max-width:1600px;margin:0 auto;padding:1.2rem 1.5rem 3rem;display:grid;grid-template-columns:380px 1fr;gap:1.2rem;align-items:start;position:relative;z-index:1}
+
+/* ── Config Panel ── */
+.config-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.config-panel::-webkit-scrollbar{width:5px}
+.config-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.panel-section{padding:1rem 1.2rem;border-bottom:1px solid var(--border)}
+.panel-section:last-child{border-bottom:none}
+.panel-title{font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:0.8rem}
+
+/* Item Selector */
+.item-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.item-btn{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:8px 4px;cursor:pointer;text-align:center;transition:all 0.15s;font-family:var(--font-ui);font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.04em}
+.item-btn:hover{border-color:var(--amber);color:var(--amber)}
+.item-btn.active{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+.item-btn .icon{font-size:20px;display:block;margin-bottom:3px}
+.material-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mat-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;cursor:pointer;font-family:var(--font-mono);font-size:11px;color:var(--text2);transition:all 0.15s;text-align:center}
+.mat-btn:hover{border-color:var(--border2);color:var(--text)}
+.mat-btn.active{border-color:currentColor}
+.mat-netherite.active{color:#9d8c9d;background:rgba(157,140,157,0.12);border-color:#9d8c9d}
+.mat-diamond.active{color:#48d4d0;background:rgba(72,212,208,0.12);border-color:#48d4d0}
+.mat-iron.active{color:#a0aab4;background:rgba(160,170,180,0.12);border-color:#a0aab4}
+.mat-gold.active{color:#ffd700;background:rgba(255,215,0,0.12);border-color:#ffd700}
+.mat-stone.active{color:#888;background:rgba(136,136,136,0.12);border-color:#888}
+.mat-wood.active{color:#8b6340;background:rgba(139,99,64,0.12);border-color:#8b6340}
+.mat-leather.active{color:#a0522d;background:rgba(160,82,45,0.12);border-color:#a0522d}
+.mat-chain.active{color:#778899;background:rgba(119,136,153,0.12);border-color:#778899}
+
+/* Enchantment List */
+.enchant-search{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:var(--font-mono);font-size:12px;outline:none;transition:border-color 0.15s}
+.enchant-search:focus{border-color:var(--amber)}
+.enchant-search::placeholder{color:var(--text3)}
+.enchant-list{display:flex;flex-direction:column;gap:4px;margin-top:0.7rem}
+.enchant-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 9px;transition:border-color 0.15s}
+.enchant-row:hover{border-color:var(--border2)}
+.enchant-row.active{border-color:var(--amber);background:var(--amber-glow)}
+.enchant-name{font-size:12px;font-weight:600;color:var(--text2);line-height:1.2}
+.enchant-name.neo{color:var(--neo)}
+.enchant-name.beyond{color:var(--beyond)}
+.enchant-src{font-size:9px;font-family:var(--font-mono);color:var(--text3);margin-top:1px}
+.level-ctrl{display:flex;align-items:center;gap:4px}
+.lvl-btn{width:20px;height:20px;background:var(--border);border:none;border-radius:4px;color:var(--text2);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;font-family:var(--font-mono);padding:0;line-height:1}
+.lvl-btn:hover{background:var(--amber);color:#000}
+.lvl-val{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--amber);min-width:16px;text-align:center}
+.lvl-val.zero{color:var(--text3)}
+.lvl-max{font-size:9px;color:var(--text3);font-family:var(--font-mono);text-align:right}
+
+/* ── Stats Panel ── */
+.stats-panel{display:flex;flex-direction:column;gap:1rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-header{padding:0.8rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.6rem}
+.card-header h2{font-family:var(--font-ui);font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2)}
+.card-body{padding:1rem 1.2rem}
+
+/* Base Stats Row */
+.base-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.7rem}
+.stat-pill{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem}
+.stat-pill-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.stat-pill-val{font-family:var(--font-mono);font-size:1.3rem;font-weight:700;color:var(--amber)}
+.stat-pill-val.cyan{color:var(--cyan)}
+.stat-pill-val.green{color:var(--green)}
+.stat-pill-val.red{color:var(--red)}
+.stat-pill-val.purple{color:var(--purple)}
+.stat-pill-sub{font-size:10px;color:var(--text3);margin-top:2px}
+
+/* Mob Table */
+.mob-table{width:100%;border-collapse:collapse;font-size:12px}
+.mob-table th{font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border);text-align:left}
+.mob-table th:not(:first-child){text-align:right}
+.mob-table td{padding:6px 10px;border-bottom:1px solid rgba(26,45,68,0.5);vertical-align:middle}
+.mob-table td:not(:first-child){text-align:right;font-family:var(--font-mono);font-weight:500}
+.mob-table tr:last-child td{border-bottom:none}
+.mob-table tr:hover td{background:rgba(255,255,255,0.02)}
+.mob-name{font-weight:600;color:var(--text)}
+.mob-hp{font-size:10px;color:var(--text3);font-family:var(--font-mono)}
+.type-tag{display:inline-block;font-size:8px;font-family:var(--font-mono);padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle;font-weight:700;letter-spacing:0.05em}
+.type-undead{background:rgba(180,70,70,0.2);color:#f87171;border:1px solid rgba(248,113,113,0.3)}
+.type-arthropod{background:rgba(120,180,60,0.2);color:#86efac;border:1px solid rgba(134,239,172,0.3)}
+.type-aquatic{background:rgba(54,197,240,0.15);color:var(--cyan);border:1px solid rgba(54,197,240,0.3)}
+.dmg-val{color:var(--text)}
+.dmg-val.one-shot{color:var(--red);font-weight:700}
+.dmg-val.high{color:#fbbf24}
+.str2-col{color:var(--purple)!important}
+.insta-break{color:var(--green)!important;font-weight:700!important;font-size:11px!important}
+
+/* Block table */
+.block-table{width:100%;border-collapse:collapse;font-size:12px}
+.block-table th{font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border)}
+.block-table th:not(:first-child){text-align:right}
+.block-table td{padding:6px 10px;border-bottom:1px solid rgba(26,45,68,0.5)}
+.block-table tr:last-child td{border-bottom:none}
+.block-table td:not(:first-child){text-align:right;font-family:var(--font-mono);font-weight:500}
+.block-table tr:hover td{background:rgba(255,255,255,0.02)}
+.block-cat{font-size:10px;font-family:var(--font-mono);color:var(--text3);background:var(--surface2);padding:4px 10px;font-weight:700;letter-spacing:0.08em}
+
+/* Enchant effect list */
+.effect-list{display:flex;flex-direction:column;gap:6px}
+.effect-row{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px solid rgba(26,45,68,0.4)}
+.effect-row:last-child{border-bottom:none}
+.effect-name{font-weight:600;font-size:12px;color:var(--text);min-width:140px;flex-shrink:0}
+.effect-val{font-family:var(--font-mono);font-size:13px;color:var(--amber);font-weight:700}
+.effect-desc{font-size:11px;color:var(--text2);flex:1}
+
+/* Armor stats */
+.armor-prot-bar{height:8px;border-radius:4px;background:var(--border);margin-top:4px;overflow:hidden}
+.armor-prot-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--amber),var(--cyan));transition:width 0.4s ease}
+
+/* Misc */
+.section-divider{display:flex;align-items:center;gap:10px;margin:0.7rem 0}
+.section-divider span{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.tooltip{position:relative;cursor:help}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1a2d44;color:var(--text);border:1px solid var(--border2);border-radius:6px;padding:5px 9px;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:200;font-family:var(--font-ui)}
+.tooltip:hover::after{opacity:1}
+.str2-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;padding:4px 0}
+.str2-toggle input{accent-color:var(--purple);width:14px;height:14px;cursor:pointer}
+.str2-toggle.on{color:var(--purple)}
+.note{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5}
+.crit-toggle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;padding:4px 0}
+.crit-toggle input{accent-color:var(--amber);width:14px;height:14px;cursor:pointer}
+.crit-toggle.on{color:var(--amber)}
+.toggles-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:0.8rem}
+.icon-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot-vanilla{background:var(--vanilla)}
+.dot-neo{background:var(--neo)}
+.dot-beyond{background:var(--beyond)}
+.legend{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--text3);flex-wrap:wrap}
+.search-section{padding:1rem 1.2rem 0.5rem}
+
+@media(max-width:900px){
+  .main-layout{grid-template-columns:1fr;padding:0.8rem}
+  .config-panel{position:static;max-height:none}
+  header .logo span{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">⚔ Enchant Calc <span>Vanilla · NeoEnchant+ · BeyondEnchant · 1.21.1</span></div>
+    <div class="legend">
+      <span><span class="icon-dot dot-vanilla"></span>Vanilla</span>
+      <span><span class="icon-dot dot-neo"></span>NeoEnchant+</span>
+      <span><span class="icon-dot dot-beyond"></span>BeyondEnchant extended</span>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="setTab('weapon')">⚔ Weapons</button>
+      <button class="tab-btn" onclick="setTab('armor')">🛡 Armor</button>
+      <button class="tab-btn" onclick="setTab('tool')">⛏ Tools</button>
+    </div>
+  </div>
+</header>
+
+<div class="main-layout">
+  <!-- Left Config Panel -->
+  <div class="config-panel" id="config-panel">
+    <!-- Item Selector -->
+    <div class="panel-section">
+      <div class="panel-title">Item Type</div>
+      <div class="item-grid" id="item-grid"></div>
+    </div>
+    <!-- Material -->
+    <div class="panel-section">
+      <div class="panel-title">Material</div>
+      <div class="material-grid" id="material-grid"></div>
+    </div>
+    <!-- Enchantment Search -->
+    <div class="search-section">
+      <input class="enchant-search" id="enchant-search" placeholder="Search enchantments…" oninput="filterEnchants(this.value)">
+    </div>
+    <!-- Enchantments -->
+    <div class="panel-section" id="enchant-section">
+      <div class="enchant-list" id="enchant-list"></div>
+    </div>
+  </div>
+
+  <!-- Right Stats Panel -->
+  <div class="stats-panel" id="stats-panel"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+
+const ITEMS = {
+  weapon: [
+    {id:'sword',label:'Sword',icon:'🗡️',baseDmg:{netherite:8,diamond:7,iron:6,gold:4,stone:5,wood:4},atkSpeed:1.6},
+    {id:'axe',label:'Axe',icon:'🪓',baseDmg:{netherite:10,diamond:9,iron:9,gold:7,stone:9,wood:7},atkSpeed:1.0},
+    {id:'trident',label:'Trident',icon:'🔱',baseDmg:{netherite:9,diamond:9,iron:9,gold:9,stone:9,wood:9},atkSpeed:1.1},
+    {id:'mace',label:'Mace',icon:'🏏',baseDmg:{netherite:6,diamond:6,iron:6,gold:6,stone:6,wood:6},atkSpeed:0.6},
+    {id:'bow',label:'Bow',icon:'🏹',baseDmg:{netherite:9,diamond:9,iron:9,gold:9,stone:9,wood:9},atkSpeed:null},
+    {id:'crossbow',label:'Crossbow',icon:'🎯',baseDmg:{netherite:9,diamond:9,iron:9,gold:9,stone:9,wood:9},atkSpeed:null},
+  ],
+  armor: [
+    {id:'helmet',label:'Helmet',icon:'⛑️',armorPoints:{netherite:3,diamond:3,iron:2,gold:2,stone:0,wood:0,leather:1,chain:2}},
+    {id:'chestplate',label:'Chest',icon:'🦺',armorPoints:{netherite:8,diamond:8,iron:6,gold:5,stone:0,wood:0,leather:3,chain:5}},
+    {id:'leggings',label:'Legs',icon:'👖',armorPoints:{netherite:6,diamond:6,iron:5,gold:3,stone:0,wood:0,leather:2,chain:4}},
+    {id:'boots',label:'Boots',icon:'👢',armorPoints:{netherite:3,diamond:3,iron:2,gold:1,stone:0,wood:0,leather:1,chain:1}},
+  ],
+  tool: [
+    {id:'pickaxe',label:'Pickaxe',icon:'⛏️',speed:{netherite:9,diamond:8,iron:6,gold:12,stone:4,wood:2}},
+    {id:'shovel',label:'Shovel',icon:'🪣',speed:{netherite:9,diamond:8,iron:6,gold:12,stone:4,wood:2}},
+    {id:'axe_t',label:'Axe',icon:'🪓',speed:{netherite:9,diamond:8,iron:6,gold:12,stone:4,wood:2}},
+    {id:'hoe',label:'Hoe',icon:'🌾',speed:{netherite:9,diamond:8,iron:6,gold:12,stone:4,wood:2}},
+    {id:'shears',label:'Shears',icon:'✂️',speed:{netherite:1.5,diamond:1.5,iron:1.5,gold:1.5,stone:1.5,wood:1.5}},
+    {id:'fishing_rod',label:'Fishing Rod',icon:'🎣',speed:{}},
+  ]
+};
+
+const MATERIALS = {
+  weapon: ['netherite','diamond','iron','gold','stone','wood'],
+  armor:  ['netherite','diamond','iron','gold','leather','chain'],
+  tool:   ['netherite','diamond','iron','gold','stone','wood'],
+};
+
+const MAT_COLORS = {
+  netherite:'mat-netherite',diamond:'mat-diamond',iron:'mat-iron',
+  gold:'mat-gold',stone:'mat-stone',wood:'mat-wood',leather:'mat-leather',chain:'mat-chain'
+};
+
+// source: V=vanilla, B=beyond-extended, N=NeoEnchant+
+// maxLevel: BeyondEnchant extended max (or vanilla max if not extended)
+const ENCHANTMENTS = [
+  // ── DAMAGE ──
+  {id:'sharpness',name:'Sharpness',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'All mobs: +0.5×lvl+0.5 dmg'},
+  {id:'smite',name:'Smite',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Undead mobs: +2.5×lvl dmg'},
+  {id:'bane',name:'Bane of Arthropods',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Arthropods: +2.5×lvl dmg + Slowness IV'},
+  {id:'impaling',name:'Impaling',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Aquatic mobs: +2.5×lvl dmg'},
+  {id:'power',name:'Power',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Bow arrows: +25%×lvl dmg'},
+  {id:'density',name:'Density',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Mace smash: +1 dmg per block fallen × lvl'},
+  {id:'breach',name:'Breach',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Mace: reduces armor by 15%×lvl'},
+  {id:'fury',name:'Fury',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Damage',desc:'[Neo] +lvl dmg, reduces own armor, grants armor penetration'},
+  {id:'tears',name:'Tears of Asflors',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Damage',desc:'[Neo] XP converts to +lvl×0.5 bonus damage'},
+  {id:'sweeping',name:'Sweeping Edge',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Damage',desc:'Sweep attack: dmg × lvl/(lvl+1)'},
+  // ── STATUS EFFECTS ──
+  {id:'fire_aspect',name:'Fire Aspect',max:4,src:'VB',tab:['weapon','armor','tool'],cat:'Status',desc:'Sets target on fire for 4×lvl seconds'},
+  {id:'flame',name:'Flame',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Status',desc:'Arrows ignite targets for 5×lvl seconds'},
+  {id:'poison_aspect',name:'Poison Aspect',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Status',desc:'[Neo] Poisons target on hit'},
+  {id:'fear',name:'Fear',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Status',desc:'[Neo] Delays creeper explosion by 12.5×lvl sec'},
+  {id:'eternal_frost',name:'Eternal Frost',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Status',desc:'[Neo] Ice effects on projectile impact'},
+  // ── UTILITY WEAPON ──
+  {id:'knockback',name:'Knockback',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Knockback on melee hit, scales with level'},
+  {id:'punch',name:'Punch',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Arrow knockback, scales with level'},
+  {id:'looting',name:'Looting',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'+1 max drop per level; rare: lvl/(lvl+1) 2nd roll'},
+  {id:'fortune_w',name:'Fortune',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Increases block drops (tools) / compatible (any)'},
+  {id:'infinity',name:'Infinity',max:1,src:'V',tab:['weapon','armor','tool'],cat:'Utility',desc:'Bow: fire without consuming arrows'},
+  {id:'channeling',name:'Channeling',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Trident summons lightning on hit (in thunderstorm)'},
+  {id:'loyalty',name:'Loyalty',max:8,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Trident returns faster; speed +lvl'},
+  {id:'riptide',name:'Riptide',max:8,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Trident propels player when in water/rain'},
+  {id:'multishot',name:'Multishot',max:3,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Crossbow fires lvl+2 arrows at once'},
+  {id:'piercing',name:'Piercing',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Arrows pierce through lvl entities'},
+  {id:'quick_charge',name:'Quick Charge',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Crossbow reloads 0.25×lvl sec faster'},
+  {id:'wind_burst',name:'Wind Burst',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Utility',desc:'Mace: knocks targets back on smash'},
+  {id:'teluric',name:'Teluric Wave',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Seismic wave launches targets upward (crouch+hit)'},
+  {id:'gungnir',name:'Gungnir Breath',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Bounces to nearby targets on hit'},
+  {id:'rebound',name:'Rebound',max:1,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Arrows bounce off walls, effects trigger on impact'},
+  {id:'burst_arrow',name:'Burst Arrow',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Arrows burst on impact, AoE'},
+  {id:'explosive_arrow',name:'Explosive Arrow',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Explosive arrow on impact'},
+  {id:'echo_shot',name:'Echo Shot',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Arrow echoes to nearby targets'},
+  {id:'storm_arrow',name:'Storm Arrow',max:1,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Triggers lightning strike on impact'},
+  {id:'last_hope',name:'Last Hope',max:1,src:'N',tab:['weapon','armor','tool'],cat:'Utility',desc:'[Neo] Consumes item, deals infinite damage — mythical only'},
+  // ── PROTECTION ──
+  {id:'protection',name:'Protection',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Protection',desc:'Reduces all damage by 4%×lvl (cap 80%)'},
+  {id:'fire_protection',name:'Fire Protection',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Protection',desc:'Reduces fire damage by 8%×lvl (cap 80%)'},
+  {id:'blast_protection',name:'Blast Protection',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Protection',desc:'Reduces explosion damage by 8%×lvl (cap 80%)'},
+  {id:'proj_protection',name:'Projectile Protection',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Protection',desc:'Reduces projectile damage by 8%×lvl (cap 80%)'},
+  {id:'thorns',name:'Thorns',max:4,src:'VB',tab:['weapon','armor','tool'],cat:'Protection',desc:'15%×lvl chance to reflect 1-(2+lvl) dmg to attacker'},
+  {id:'feather_falling',name:'Feather Falling',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Protection',desc:'Reduces fall damage by 12%×lvl (cap 80%)'},
+  {id:'venom_prot',name:'Venom Protection',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Protection',desc:'[Neo] Protection against negative status effects'},
+  {id:'armored',name:'Armored',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Protection',desc:'[Neo] Boosted armor value, stacks with Protection'},
+  // ── MOBILITY (ARMOR) ──
+  {id:'depth_strider',name:'Depth Strider',max:3,src:'V',tab:['weapon','armor','tool'],cat:'Mobility',desc:'Underwater movement: +speed per level (III = full speed)'},
+  {id:'frost_walker',name:'Frost Walker',max:8,src:'VB',tab:['weapon','armor','tool'],cat:'Mobility',desc:'Freezes water when walked on; radius scales with level'},
+  {id:'soul_speed',name:'Soul Speed',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Mobility',desc:'Increased speed on soul sand/soil × level'},
+  {id:'swift_sneak',name:'Swift Sneak',max:7,src:'VB',tab:['weapon','armor','tool'],cat:'Mobility',desc:'Sneak speed +15%×lvl (max 105%)'},
+  {id:'agility',name:'Agility',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Mobility',desc:'[Neo] +0.2 move speed per level'},
+  {id:'fast_swim',name:'Fast Swim',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mobility',desc:'[Neo] Dolphin\'s Grace while swimming'},
+  {id:'leaping',name:'Leaping',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Mobility',desc:'[Neo] Jump Boost effect'},
+  {id:'step_assist',name:'Step Assist',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mobility',desc:'[Neo] Auto-step up blocks up to lvl height'},
+  {id:'skywalk',name:'SkyWalk',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mobility',desc:'[Neo] Fly when 4+ block gap below; crouch to descend'},
+  {id:'lava_walker',name:'Lava Walker',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mobility',desc:'[Neo] Walk on lava surface'},
+  // ── SURVIVAL (ARMOR) ──
+  {id:'respiration',name:'Respiration',max:8,src:'VB',tab:['weapon','armor','tool'],cat:'Survival',desc:'Extra 15×lvl seconds of underwater breathing'},
+  {id:'aqua_affinity',name:'Aqua Affinity',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Survival',desc:'Mining speed underwater scaled with level'},
+  {id:'life_plus',name:'Life+',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Survival',desc:'[Neo] +2 HP (1 heart) per level of extra max health'},
+  {id:'bright_vision',name:'Bright Vision',max:1,src:'N',tab:['weapon','armor','tool'],cat:'Survival',desc:'[Neo] Permanent Night Vision'},
+  {id:'auto_feed',name:'Auto-Feed',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Survival',desc:'[Neo] Feeds player every 3 minutes automatically'},
+  {id:'voidless',name:'Voidless',max:1,src:'N',tab:['weapon','armor','tool'],cat:'Survival',desc:'[Neo] Levitation effect prevents void death'},
+  {id:'builder_arms',name:'Builder Arms',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Survival',desc:'[Neo] +2×lvl blocks of reach for placement/breaking'},
+  // ── TOOLS ──
+  {id:'efficiency',name:'Efficiency',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Mining',desc:'Mining speed: +lvl²+1 to speed value'},
+  {id:'silk_touch',name:'Silk Touch',max:1,src:'V',tab:['weapon','armor','tool'],cat:'Mining',desc:'Drops exact block instead of resource'},
+  {id:'fortune_t',name:'Fortune',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Mining',desc:'Increases block loot drops (ores, crops, etc.)'},
+  {id:'luck_sea',name:'Luck of the Sea',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Mining',desc:'Fishing: +2%×lvl chance for treasure'},
+  {id:'lure',name:'Lure',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Mining',desc:'Fishing: wait time reduced 5×lvl seconds'},
+  {id:'veinminer',name:'VeinMiner',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mining',desc:'[Neo] Mines entire ore vein (up to lvl×16 blocks)'},
+  {id:'mining_plus',name:'Mining+',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mining',desc:'[Neo] Expanded mining area (1+lvl radius)'},
+  {id:'bedrock_breaker',name:'Bedrock Breaker',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Mining',desc:'[Neo] Allows breaking bedrock (experimental, costs resources)'},
+  // ── DURABILITY / CURSE ──
+  {id:'unbreaking',name:'Unbreaking',max:10,src:'VB',tab:['weapon','armor','tool'],cat:'Durability',desc:'Durability consumption chance reduced per level'},
+  {id:'mending',name:'Mending',max:5,src:'VB',tab:['weapon','armor','tool'],cat:'Durability',desc:'XP orbs repair item; efficiency scales with level'},
+  {id:'curse_vanishing',name:'Curse of Vanishing',max:1,src:'V',tab:['weapon','armor','tool'],cat:'Curse',desc:'Item disappears on death'},
+  {id:'curse_binding',name:'Curse of Binding',max:1,src:'V',tab:['weapon','armor','tool'],cat:'Curse',desc:'Cannot be removed from armor slot'},
+  {id:'curse_breaking',name:'Curse of Breaking',max:5,src:'N',tab:['weapon','armor','tool'],cat:'Curse',desc:'[Neo] Durability loss ×(1+lvl) per use'},
+  {id:'curse_enchant',name:'Curse of Enchant',max:1,src:'N',tab:['weapon','armor','tool'],cat:'Curse',desc:'[Neo] Item cannot be enchanted or disenchanted'},
+  {id:'curse_dwarfed',name:'Curse of Dwarfed',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Curse',desc:'[Neo] Reduces player size, adds movement penalty'},
+  {id:'curse_oversize',name:'Curse of Oversize',max:3,src:'N',tab:['weapon','armor','tool'],cat:'Curse',desc:'[Neo] Increases player size, adds damage reduction penalty'},
+];
+
+const MOBS = [
+  // Normal
+  {name:'Creeper',hp:20,type:'normal',atk:3,atkType:'melee'},
+  {name:'Enderman',hp:40,type:'normal',atk:7,atkType:'melee'},
+  {name:'Blaze',hp:20,type:'normal',atk:6,atkType:'fire'},
+  {name:'Guardian',hp:30,type:'normal',atk:6,atkType:'magic'},
+  {name:'Elder Guardian',hp:80,type:'normal',atk:8,atkType:'magic'},
+  {name:'Piglin',hp:16,type:'normal',atk:5,atkType:'melee'},
+  {name:'Hoglin',hp:40,type:'normal',atk:6,atkType:'melee'},
+  {name:'Ravager',hp:100,type:'normal',atk:12,atkType:'melee'},
+  {name:'Iron Golem',hp:100,type:'normal',atk:14,atkType:'melee'},
+  {name:'Warden',hp:500,type:'normal',atk:22,atkType:'melee'},
+  {name:'Ender Dragon',hp:200,type:'normal',atk:15,atkType:'melee'},
+  {name:'Witch',hp:26,type:'normal',atk:6,atkType:'magic'},
+  {name:'Piglin Brute',hp:50,type:'normal',atk:7,atkType:'melee'},
+  // Undead
+  {name:'Zombie',hp:20,type:'undead',atk:3,atkType:'melee'},
+  {name:'Husk',hp:20,type:'undead',atk:3,atkType:'melee'},
+  {name:'Skeleton',hp:20,type:'undead',atk:4,atkType:'ranged'},
+  {name:'Stray',hp:20,type:'undead',atk:4,atkType:'ranged'},
+  {name:'Drowned',hp:20,type:'undead',atk:4,atkType:'melee'},
+  {name:'Wither Skeleton',hp:20,type:'undead',atk:7,atkType:'melee'},
+  {name:'Phantom',hp:20,type:'undead',atk:6,atkType:'melee'},
+  {name:'Zombified Piglin',hp:20,type:'undead',atk:5,atkType:'melee'},
+  {name:'Wither (Boss)',hp:300,type:'undead',atk:8,atkType:'ranged'},
+  {name:'Zoglin',hp:40,type:'undead',atk:5,atkType:'melee'},
+  // Arthropods
+  {name:'Spider',hp:16,type:'arthropod',atk:3,atkType:'melee'},
+  {name:'Cave Spider',hp:12,type:'arthropod',atk:3,atkType:'melee'},
+  {name:'Bee',hp:10,type:'arthropod',atk:2,atkType:'melee'},
+  {name:'Silverfish',hp:8,type:'arthropod',atk:1,atkType:'melee'},
+  {name:'Endermite',hp:8,type:'arthropod',atk:2,atkType:'melee'},
+  // Aquatic (for Impaling)
+  {name:'Squid',hp:10,type:'aquatic',atk:0,atkType:'none'},
+  {name:'Dolphin',hp:10,type:'aquatic',atk:4,atkType:'melee'},
+  {name:'Turtle',hp:30,type:'aquatic',atk:0,atkType:'none'},
+  {name:'Drowned (aquatic)',hp:20,type:'aquatic',atk:4,atkType:'melee'},
+];
+
+const BLOCKS = [
+  {cat:'Dirt & Soil',blocks:[
+    {name:'Dirt',h:0.5,tool:'shovel'},{name:'Grass Block',h:0.6,tool:'shovel'},
+    {name:'Sand',h:0.5,tool:'shovel'},{name:'Gravel',h:0.6,tool:'shovel'},
+    {name:'Soul Sand',h:0.5,tool:'shovel'},{name:'Farmland',h:0.6,tool:'shovel'},
+    {name:'Clay',h:0.6,tool:'shovel'},{name:'Podzol',h:0.5,tool:'shovel'},
+  ]},
+  {cat:'Stone & Ore',blocks:[
+    {name:'Netherrack',h:0.4,tool:'pickaxe'},{name:'Stone',h:1.5,tool:'pickaxe'},
+    {name:'Cobblestone',h:2.0,tool:'pickaxe'},{name:'Granite/Diorite/Andesite',h:1.5,tool:'pickaxe'},
+    {name:'Iron Ore',h:3.0,tool:'pickaxe'},{name:'Gold Ore',h:3.0,tool:'pickaxe'},
+    {name:'Diamond Ore',h:3.0,tool:'pickaxe'},{name:'Emerald Ore',h:3.0,tool:'pickaxe'},
+    {name:'Coal Ore',h:3.0,tool:'pickaxe'},{name:'Copper Ore',h:3.0,tool:'pickaxe'},
+    {name:'Nether Quartz Ore',h:3.0,tool:'pickaxe'},{name:'Nether Gold Ore',h:3.0,tool:'pickaxe'},
+    {name:'Redstone Ore',h:3.0,tool:'pickaxe'},{name:'Lapis Ore',h:3.0,tool:'pickaxe'},
+    {name:'Deepslate',h:3.5,tool:'pickaxe'},{name:'Deepslate Ore',h:4.5,tool:'pickaxe'},
+    {name:'Terracotta',h:1.25,tool:'pickaxe'},{name:'Sandstone',h:0.8,tool:'pickaxe'},
+  ]},
+  {cat:'Rare & Hard',blocks:[
+    {name:'Obsidian',h:50,tool:'pickaxe'},{name:'Crying Obsidian',h:50,tool:'pickaxe'},
+    {name:'Ancient Debris',h:30,tool:'pickaxe'},{name:'Basalt',h:1.25,tool:'pickaxe'},
+    {name:'Blackstone',h:1.5,tool:'pickaxe'},{name:'End Stone',h:3.0,tool:'pickaxe'},
+    {name:'Purpur Block',h:1.5,tool:'pickaxe'},{name:'Shulker Box',h:2.0,tool:'pickaxe'},
+  ]},
+  {cat:'Wood & Organic',blocks:[
+    {name:'Oak/Birch/Jungle Log',h:2.0,tool:'axe'},{name:'Dark Oak/Spruce Log',h:2.0,tool:'axe'},
+    {name:'Mangrove/Cherry Log',h:2.0,tool:'axe'},{name:'Planks',h:2.0,tool:'axe'},
+    {name:'Chest/Barrel',h:2.5,tool:'axe'},{name:'Crafting Table',h:2.5,tool:'axe'},
+    {name:'Leaves',h:0.2,tool:'axe'},{name:'Pumpkin/Melon',h:1.0,tool:'axe'},
+    {name:'Bamboo',h:1.0,tool:'axe'},{name:'Beehive',h:0.6,tool:'axe'},
+    {name:'Bookshelf',h:1.5,tool:'axe'},{name:'Nether Wart Block',h:1.0,tool:'hoe'},
+  ]},
+  {cat:'Farmland & Hoe',blocks:[
+    {name:'Grass/Fern',h:0.0,tool:'hoe'},{name:'Hay Bale',h:0.5,tool:'hoe'},
+    {name:'Sponge',h:0.6,tool:'hoe'},{name:'Target Block',h:0.5,tool:'hoe'},
+    {name:'Shroomlight',h:1.0,tool:'hoe'},{name:'Moss Block',h:0.1,tool:'hoe'},
+  ]},
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let state = {
+  tab: 'weapon',
+  item: 'sword',
+  material: 'netherite',
+  enchants: {},   // id -> level
+  showStr2: false,
+  showCrit: false,
+};
+
+// ══════════════════════════════════════════
+// CALC ENGINE
+// ══════════════════════════════════════════
+
+function getWeaponBase() {
+  const itemDef = ITEMS.weapon.find(i=>i.id===state.item);
+  if(!itemDef) return 8;
+  return (itemDef.baseDmg[state.material])||8;
+}
+
+function calcWeaponDmg(mob) {
+  const base = getWeaponBase();
+  const str2 = state.showStr2 ? 6 : 0;
+  const crit = state.showCrit ? 1.5 : 1.0;
+  const baseAfterCrit = (base + str2) * crit;
+
+  let bonus = 0;
+  const sh = state.enchants['sharpness']||0;
+  const sm = state.enchants['smite']||0;
+  const ba = state.enchants['bane']||0;
+  const im = state.enchants['impaling']||0;
+  const fy = state.enchants['fury']||0;
+  const te = state.enchants['tears']||0;
+
+  if(sh>0) bonus += 0.5*sh + 0.5;
+  if(mob.type==='undead' && sm>0) bonus += 2.5*sm;
+  if(mob.type==='arthropod' && ba>0) bonus += 2.5*ba;
+  if(mob.type==='aquatic' && im>0) bonus += 2.5*im;
+  if(fy>0) bonus += fy * 1.2;       // estimated from NeoEnchant
+  if(te>0) bonus += te * 0.5;       // estimated
+  return +(baseAfterCrit + bonus).toFixed(2);
+}
+
+function calcWeaponDmgStr2(mob) {
+  const base = getWeaponBase();
+  const str2 = 6; // forced on
+  const crit = state.showCrit ? 1.5 : 1.0;
+  const baseAfterCrit = (base + str2) * crit;
+  let bonus = 0;
+  const sh = state.enchants['sharpness']||0;
+  const sm = state.enchants['smite']||0;
+  const ba = state.enchants['bane']||0;
+  const im = state.enchants['impaling']||0;
+  const fy = state.enchants['fury']||0;
+  const te = state.enchants['tears']||0;
+  if(sh>0) bonus += 0.5*sh + 0.5;
+  if(mob.type==='undead' && sm>0) bonus += 2.5*sm;
+  if(mob.type==='arthropod' && ba>0) bonus += 2.5*ba;
+  if(mob.type==='aquatic' && im>0) bonus += 2.5*im;
+  if(fy>0) bonus += fy * 1.2;
+  if(te>0) bonus += te * 0.5;
+  return +(baseAfterCrit + bonus).toFixed(2);
+}
+
+function hitsToKill(dmg, hp) {
+  if(dmg<=0) return '∞';
+  return Math.ceil(hp/dmg);
+}
+
+function calcArmorReduction(dmgType) {
+  const prot = state.enchants['protection']||0;
+  const fireProt = state.enchants['fire_protection']||0;
+  const blastProt = state.enchants['blast_protection']||0;
+  const projProt = state.enchants['proj_protection']||0;
+  const armored = state.enchants['armored']||0;
+
+  // Armor points: reduce damage 4% per armor point up to 80% (simplified)
+  const itemDef = ITEMS.armor.find(i=>i.id===state.item);
+  const armorPts = itemDef ? (itemDef.armorPoints[state.material]||0) : 0;
+  const armorPctBase = Math.min(80, armorPts * 4 + armored * 4);
+
+  // Protection enchants
+  let enchPct = prot * 4;
+  if(dmgType==='fire') enchPct += fireProt * 8;
+  if(dmgType==='explosion') enchPct += blastProt * 8;
+  if(dmgType==='ranged') enchPct += projProt * 8;
+  enchPct = Math.min(80, enchPct); // enchant cap
+
+  const totalPct = Math.min(80, armorPctBase + enchPct);
+  return totalPct;
+}
+
+function calcThornsDmg() {
+  const lvl = state.enchants['thorns']||0;
+  if(lvl===0) return {avgDmg:0,chance:0,minDmg:0,maxDmg:0};
+  const chance = Math.min(1, lvl * 0.15);
+  const minDmg = 1;
+  const maxDmg = Math.min(4, 1 + lvl);
+  const avgDmg = (minDmg + maxDmg) / 2;
+  return {avgDmg: +(chance * avgDmg).toFixed(2), chance: +(chance*100).toFixed(0), minDmg, maxDmg};
+}
+
+function calcMiningTime(hardness, toolId, matId) {
+  const toolDef = ITEMS.tool.find(i=>i.id===toolId);
+  if(!toolDef || !toolDef.speed) return '—';
+  const baseSpeed = toolDef.speed[matId] || 1;
+  const effLvl = state.enchants['efficiency']||0;
+  const effBonus = effLvl > 0 ? effLvl * effLvl + 1 : 0;
+  const totalSpeed = baseSpeed + effBonus;
+  const dmgPerTick = totalSpeed / (hardness * 30);
+  if(dmgPerTick >= 1) return 'INSTA BREAK';
+  const ticks = Math.ceil(1 / dmgPerTick);
+  const secs = ticks / 20;
+  if(secs >= 60) return (secs/60).toFixed(1)+'m';
+  return secs.toFixed(2)+'s';
+}
+
+// ══════════════════════════════════════════
+// UI RENDERING
+// ══════════════════════════════════════════
+
+function setTab(tab) {
+  state.tab = tab;
+  state.enchants = {};
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['weapon','armor','tool'][i]===tab);
+  });
+  const defaults = {weapon:'sword',armor:'helmet',tool:'pickaxe'};
+  state.item = defaults[tab];
+  const matDefaults = {weapon:'netherite',armor:'netherite',tool:'netherite'};
+  state.material = matDefaults[tab];
+  renderItemGrid();
+  renderMaterials();
+  renderEnchantList();
+  renderStats();
+}
+
+function renderItemGrid() {
+  const grid = document.getElementById('item-grid');
+  grid.innerHTML = '';
+  ITEMS[state.tab].forEach(item=>{
+    const btn = document.createElement('button');
+    btn.className='item-btn'+(item.id===state.item?' active':'');
+    btn.innerHTML=`<span class="icon">${item.icon}</span>${item.label}`;
+    btn.onclick=()=>{state.item=item.id;renderItemGrid();renderStats();};
+    grid.appendChild(btn);
+  });
+}
+
+function renderMaterials() {
+  const grid = document.getElementById('material-grid');
+  grid.innerHTML = '';
+  const mats = MATERIALS[state.tab];
+  mats.forEach(mat=>{
+    const btn = document.createElement('button');
+    btn.className=`mat-btn mat-${mat}${mat===state.material?' active':''}`;
+    btn.textContent = mat.charAt(0).toUpperCase()+mat.slice(1);
+    btn.onclick=()=>{state.material=mat;renderMaterials();renderStats();};
+    grid.appendChild(btn);
+  });
+}
+
+function filterEnchants(query) {
+  renderEnchantList(query.toLowerCase());
+}
+
+function renderEnchantList(filter='') {
+  const list = document.getElementById('enchant-list');
+  list.innerHTML='';
+  const cats = [...new Set(ENCHANTMENTS.map(e=>e.cat))];
+  cats.forEach(cat=>{
+    const enchants = ENCHANTMENTS.filter(e=>e.cat===cat && (!filter || e.name.toLowerCase().includes(filter)));
+    if(!enchants.length) return;
+    const div = document.createElement('div');
+    div.innerHTML=`<div class="section-divider"><span>${cat}</span></div>`;
+    list.appendChild(div);
+    enchants.forEach(enc=>{
+      const lvl = state.enchants[enc.id]||0;
+      const isNeo = enc.src.includes('N');
+      const isBeyond = enc.src.includes('B') && enc.max > (enc.srcVanillaMax||0);
+      const row = document.createElement('div');
+      row.className=`enchant-row${lvl>0?' active':''}`;
+      const srcLabel = enc.src==='V'?'Vanilla':enc.src==='VB'?'Vanilla+Beyond':enc.src==='N'?'NeoEnchant+':'Vanilla';
+      row.innerHTML=`
+        <div>
+          <div class="enchant-name${isNeo?' neo':''}" title="${enc.desc}">${enc.name}${isNeo?'<span class="badge-neo">NEO</span>':''}${isBeyond&&!isNeo?'<span class="badge-beyond">+</span>':''}</div>
+          <div class="enchant-src">${srcLabel} · max ${enc.max}</div>
+        </div>
+        <div class="level-ctrl">
+          <button class="lvl-btn" data-id="${enc.id}" data-dir="-1">−</button>
+          <span class="lvl-val${lvl===0?' zero':''}" id="lv-${enc.id}">${lvl===0?'—':lvl}</span>
+          <button class="lvl-btn" data-id="${enc.id}" data-dir="1">+</button>
+          <div class="lvl-max">/${enc.max}</div>
+        </div>`;
+      list.appendChild(row);
+    });
+  });
+
+  // Event delegation
+  list.onclick=(e)=>{
+    const btn = e.target.closest('.lvl-btn');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    const dir = parseInt(btn.dataset.dir);
+    const enc = ENCHANTMENTS.find(e=>e.id===id);
+    const cur = state.enchants[id]||0;
+    const next = Math.max(0,Math.min(enc.max,cur+dir));
+    state.enchants[id] = next;
+    renderEnchantList(document.getElementById('enchant-search').value.toLowerCase());
+    renderStats();
+  };
+}
+
+function srcColor(src){
+  if(src.includes('N')) return 'var(--neo)';
+  if(src==='VB') return 'var(--beyond)';
+  return 'var(--vanilla)';
+}
+
+function renderStats() {
+  const panel = document.getElementById('stats-panel');
+  panel.innerHTML='';
+  if(state.tab==='weapon') renderWeaponStats(panel);
+  else if(state.tab==='armor') renderArmorStats(panel);
+  else renderToolStats(panel);
+}
+
+function renderWeaponStats(panel) {
+  const itemDef = ITEMS.weapon.find(i=>i.id===state.item)||ITEMS.weapon[0];
+  const base = getWeaponBase();
+  const sh = state.enchants['sharpness']||0;
+  const sm = state.enchants['smite']||0;
+  const ba = state.enchants['bane']||0;
+  const im = state.enchants['impaling']||0;
+  const sharpBonus = sh>0 ? +(0.5*sh+0.5).toFixed(2) : 0;
+  const smiteBonus = sm>0 ? +(2.5*sm).toFixed(2) : 0;
+  const baneBonus = ba>0 ? +(2.5*ba).toFixed(2) : 0;
+  const impalingBonus = im>0 ? +(2.5*im).toFixed(2) : 0;
+  const fy = state.enchants['fury']||0;
+  const furyBonus = fy>0 ? +(fy*1.2).toFixed(2) : 0;
+  const normalTotal = +(base + sharpBonus + furyBonus).toFixed(2);
+  const critTotal = +((base*1.5) + sharpBonus + furyBonus).toFixed(2);
+
+  // Base stats card
+  const bCard = document.createElement('div');
+  bCard.className='stat-card';
+  bCard.innerHTML=`<div class="card-header"><h2>⚔ ${itemDef.label} — ${state.material.charAt(0).toUpperCase()+state.material.slice(1)}</h2></div>
+  <div class="card-body">
+    <div class="toggles-row">
+      <label class="crit-toggle${state.showCrit?' on':''}"><input type="checkbox" ${state.showCrit?'checked':''} onchange="state.showCrit=this.checked;renderStats()"> ⚡ Critical Hit (×1.5)</label>
+      <label class="str2-toggle${state.showStr2?' on':''}"><input type="checkbox" ${state.showStr2?'checked':''} onchange="state.showStr2=this.checked;renderStats()"> 🧪 Strength II (+6)</label>
+    </div>
+    <div class="base-stats-grid">
+      <div class="stat-pill"><div class="stat-pill-label">Base Damage</div><div class="stat-pill-val">${base}</div><div class="stat-pill-sub">${state.material} ${itemDef.label}</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Atk Speed</div><div class="stat-pill-val cyan">${itemDef.atkSpeed||'—'}</div><div class="stat-pill-sub">attacks/sec</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Sharpness +</div><div class="stat-pill-val${sh>0?'':' red'}">${sh>0?sharpBonus:'0'}</div><div class="stat-pill-sub">all mobs (lvl ${sh})</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Smite +</div><div class="stat-pill-val${sm>0?'':' red'}">${sm>0?smiteBonus:'0'}</div><div class="stat-pill-sub">undead only (lvl ${sm})</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Bane +</div><div class="stat-pill-val${ba>0?'':' red'}">${ba>0?baneBonus:'0'}</div><div class="stat-pill-sub">arthropods (lvl ${ba})</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Impaling +</div><div class="stat-pill-val${im>0?'':' red'}">${im>0?impalingBonus:'0'}</div><div class="stat-pill-sub">aquatic (lvl ${im})</div></div>
+      ${fy>0?`<div class="stat-pill"><div class="stat-pill-label">Fury (Neo) +</div><div class="stat-pill-val purple">${furyBonus}</div><div class="stat-pill-sub">all mobs (lvl ${fy})</div></div>`:''}
+      <div class="stat-pill"><div class="stat-pill-label">Normal Total</div><div class="stat-pill-val">${normalTotal}</div><div class="stat-pill-sub">${state.showCrit?'crit: '+critTotal:'no crit'}</div></div>
+    </div>
+  </div>`;
+  panel.appendChild(bCard);
+
+  // Active enchant effects
+  const activeEnchants = ENCHANTMENTS.filter(e=>state.enchants[e.id]>0);
+  if(activeEnchants.length>0) {
+    const eCard = document.createElement('div');
+    eCard.className='stat-card';
+    eCard.innerHTML=`<div class="card-header"><h2>✨ Active Enchantments</h2></div><div class="card-body"><div class="effect-list">${
+      activeEnchants.map(e=>{
+        const lvl = state.enchants[e.id];
+        const isNeo = e.src.includes('N');
+        return `<div class="effect-row">
+          <div class="effect-name" style="color:${isNeo?'var(--neo)':'var(--text)'}">${e.name}</div>
+          <div class="effect-val">Lvl ${lvl}</div>
+          <div class="effect-desc">${e.desc}</div>
+        </div>`;
+      }).join('')
+    }</div></div>`;
+    panel.appendChild(eCard);
+  }
+
+  // Mob damage table
+  const mobCard = document.createElement('div');
+  const colStr2 = state.showStr2 ? '' : '<th class="str2-col" title="With Strength II potion">+Str II</th>';
+  mobCard.className='stat-card';
+  mobCard.innerHTML=`<div class="card-header"><h2>💀 Damage vs All Mobs</h2></div><div class="card-body" style="padding:0">
+    <table class="mob-table">
+      <thead><tr>
+        <th>Mob</th><th>HP</th>
+        <th>Dmg</th><th>Hits</th>
+        ${!state.showStr2?'<th class="str2-col">+Str II</th><th class="str2-col">Hits</th>':''}
+      </tr></thead>
+      <tbody>${MOBS.map(mob=>{
+        const dmg = calcWeaponDmg(mob);
+        const hits = hitsToKill(dmg, mob.hp);
+        const dmg2 = calcWeaponDmgStr2(mob);
+        const hits2 = hitsToKill(dmg2, mob.hp);
+        const oneshot = dmg >= mob.hp;
+        const oneshot2 = dmg2 >= mob.hp;
+        const typeTag = mob.type!=='normal'?`<span class="type-tag type-${mob.type}">${mob.type.toUpperCase()}</span>`:'';
+        return `<tr>
+          <td class="mob-name">${mob.name}${typeTag}</td>
+          <td class="mob-hp">${mob.hp}</td>
+          <td class="dmg-val${oneshot?' one-shot':dmg>15?' high':''}">${dmg}</td>
+          <td class="mob-hp">${hits}</td>
+          ${!state.showStr2?`<td class="dmg-val str2-col${oneshot2?' one-shot':dmg2>15?' high':''}">${dmg2}</td><td class="mob-hp str2-col">${hits2}</td>`:''}
+        </tr>`;
+      }).join('')}</tbody>
+    </table>
+  </div>`;
+  panel.appendChild(mobCard);
+
+  // Note
+  const note = document.createElement('div');
+  note.className='note';
+  note.style.padding='0 0.5rem';
+  note.innerHTML='<b>Formula:</b> (Base + Str II) × Crit(1.5) + Sharpness + Smite/Bane/Impaling. All enchants stack as per NeoEnchant+ rules. Assumes no armor on target, fully charged attack. Red = one-shot kill. Purple = with Strength II active.';
+  panel.appendChild(note);
+}
+
+function renderArmorStats(panel) {
+  const itemDef = ITEMS.armor.find(i=>i.id===state.item)||ITEMS.armor[0];
+  const armorPts = itemDef.armorPoints[state.material]||0;
+  const armored = state.enchants['armored']||0;
+  const totalArmorPts = armorPts + armored;
+  const basePctReduction = Math.min(80, totalArmorPts * 4);
+  const prot = state.enchants['protection']||0;
+  const fireProt = state.enchants['fire_protection']||0;
+  const blastProt = state.enchants['blast_protection']||0;
+  const projProt = state.enchants['proj_protection']||0;
+  const lifeP = state.enchants['life_plus']||0;
+  const extraHP = lifeP * 2;
+  const baseHP = 20;
+  const totalHP = baseHP + extraHP;
+
+  const genPct = calcArmorReduction('melee');
+  const firePct = calcArmorReduction('fire');
+  const blastPct = calcArmorReduction('explosion');
+  const projPct = calcArmorReduction('ranged');
+  const thorns = calcThornsDmg();
+
+  // Base stats
+  const bCard = document.createElement('div');
+  bCard.className='stat-card';
+  bCard.innerHTML=`<div class="card-header"><h2>🛡 ${itemDef.label} — ${state.material.charAt(0).toUpperCase()+state.material.slice(1)}</h2></div>
+  <div class="card-body">
+    <div class="base-stats-grid">
+      <div class="stat-pill"><div class="stat-pill-label">Armor Points</div><div class="stat-pill-val">${totalArmorPts}</div><div class="stat-pill-sub">${armorPts} base + ${armored} Armored</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Player HP</div><div class="stat-pill-val green">${totalHP}</div><div class="stat-pill-sub">20 base + ${extraHP} Life+</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">General Reduction</div><div class="stat-pill-val">${genPct}%</div><div class="stat-pill-sub">melee/magic dmg</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Fire Reduction</div><div class="stat-pill-val${fireProt>0?' cyan':''}">${firePct}%</div><div class="stat-pill-sub">fire dmg</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Blast Reduction</div><div class="stat-pill-val${blastProt>0?' cyan':''}">${blastPct}%</div><div class="stat-pill-sub">explosion dmg</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Ranged Reduction</div><div class="stat-pill-val${projProt>0?' cyan':''}">${projPct}%</div><div class="stat-pill-sub">arrow/proj dmg</div></div>
+    </div>
+    <div style="margin-top:1rem">
+      <div class="stat-pill-label">Protection Coverage (General)</div>
+      <div class="armor-prot-bar"><div class="armor-prot-fill" style="width:${genPct}%"></div></div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-top:4px">${genPct}% → effective HP: <span style="color:var(--amber)">${+(totalHP / (1 - genPct/100)).toFixed(1)}</span></div>
+    </div>
+    ${thorns.chance>0?`<div style="margin-top:1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.8rem">
+      <div class="stat-pill-label">⚡ Thorns (lvl ${state.enchants['thorns']}) — Reflective Damage</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">
+        <div><div style="font-size:10px;color:var(--text3)">Proc Chance</div><div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--red);font-weight:700">${thorns.chance}%</div></div>
+        <div><div style="font-size:10px;color:var(--text3)">Dmg Range</div><div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--red);font-weight:700">${thorns.minDmg}–${thorns.maxDmg}</div></div>
+        <div><div style="font-size:10px;color:var(--text3)">Avg per Hit</div><div style="font-family:var(--font-mono);font-size:1.1rem;color:var(--red);font-weight:700">${thorns.avgDmg}</div></div>
+      </div>
+    </div>`:''}
+  </div>`;
+  panel.appendChild(bCard);
+
+  // Active enchants
+  const activeEnchants = ENCHANTMENTS.filter(e=>state.enchants[e.id]>0);
+  if(activeEnchants.length>0) {
+    const eCard = document.createElement('div');
+    eCard.className='stat-card';
+    eCard.innerHTML=`<div class="card-header"><h2>✨ Active Enchantments</h2></div><div class="card-body"><div class="effect-list">${
+      activeEnchants.map(e=>{
+        const lvl = state.enchants[e.id];
+        const isNeo = e.src.includes('N');
+        return `<div class="effect-row">
+          <div class="effect-name" style="color:${isNeo?'var(--neo)':'var(--text)'}">${e.name}</div>
+          <div class="effect-val">Lvl ${lvl}</div>
+          <div class="effect-desc">${e.desc}</div>
+        </div>`;
+      }).join('')
+    }</div></div>`;
+    panel.appendChild(eCard);
+  }
+
+  // Mob attack damage table (what mobs deal after this armor piece)
+  const dmgCard = document.createElement('div');
+  dmgCard.className='stat-card';
+  dmgCard.innerHTML=`<div class="card-header"><h2>💢 Incoming Damage After This Armor Piece</h2></div><div class="card-body" style="padding:0">
+    <table class="mob-table">
+      <thead><tr>
+        <th>Attacker</th><th>Raw Atk</th><th>After Armor</th><th>Thorns Reflect (avg)</th>
+      </tr></thead>
+      <tbody>${MOBS.filter(m=>m.atk>0).map(mob=>{
+        const pct = mob.atkType==='fire'?firePct:mob.atkType==='ranged'?projPct:mob.atkType==='explosion'?blastPct:genPct;
+        const dmgAfter = +(mob.atk * (1 - pct/100)).toFixed(2);
+        const typeTag = mob.type!=='normal'?`<span class="type-tag type-${mob.type}">${mob.type.toUpperCase()}</span>`:'';
+        return `<tr>
+          <td class="mob-name">${mob.name}${typeTag}<span style="font-size:10px;color:var(--text3);margin-left:4px">[${mob.atkType}]</span></td>
+          <td style="font-family:var(--font-mono);text-align:right">${mob.atk}</td>
+          <td style="font-family:var(--font-mono);text-align:right;color:${dmgAfter<mob.atk?'var(--green)':'var(--text)'}">${dmgAfter}</td>
+          <td style="font-family:var(--font-mono);text-align:right;color:var(--red)">${thorns.avgDmg||'—'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>
+  </div>`;
+  panel.appendChild(dmgCard);
+  const note = document.createElement('div');
+  note.className='note';
+  note.style.padding='0 0.5rem';
+  note.innerHTML='<b>Note:</b> Shows reduction for this single armor piece only. Full set stacks all four pieces. Cap is 80% total. Thorns values shown per-attack averaged across proc chance.';
+  panel.appendChild(note);
+}
+
+function renderToolStats(panel) {
+  const itemDef = ITEMS.tool.find(i=>i.id===state.item)||ITEMS.tool[0];
+  const baseSpeed = itemDef.speed ? (itemDef.speed[state.material]||1) : 1;
+  const effLvl = state.enchants['efficiency']||0;
+  const effBonus = effLvl > 0 ? effLvl*effLvl+1 : 0;
+  const totalSpeed = baseSpeed + effBonus;
+  const fortuneLvl = state.enchants['fortune_t']||0;
+
+  // Base card
+  const bCard = document.createElement('div');
+  bCard.className='stat-card';
+  bCard.innerHTML=`<div class="card-header"><h2>⛏ ${itemDef.label} — ${state.material.charAt(0).toUpperCase()+state.material.slice(1)}</h2></div>
+  <div class="card-body">
+    <div class="base-stats-grid">
+      <div class="stat-pill"><div class="stat-pill-label">Base Speed</div><div class="stat-pill-val">${baseSpeed}</div><div class="stat-pill-sub">${state.material} ${itemDef.label}</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Efficiency +</div><div class="stat-pill-val${effLvl>0?' cyan':' red'}">${effBonus||'0'}</div><div class="stat-pill-sub">lvl ${effLvl} (lvl²+1)</div></div>
+      <div class="stat-pill"><div class="stat-pill-label">Total Speed</div><div class="stat-pill-val">${totalSpeed}</div><div class="stat-pill-sub">speed value</div></div>
+      ${fortuneLvl>0?`<div class="stat-pill"><div class="stat-pill-label">Fortune</div><div class="stat-pill-val green">Lvl ${fortuneLvl}</div><div class="stat-pill-sub">+drops on ores</div></div>`:''}
+      ${state.enchants['silk_touch']?`<div class="stat-pill"><div class="stat-pill-label">Silk Touch</div><div class="stat-pill-val purple">ON</div><div class="stat-pill-sub">drops exact block</div></div>`:''}
+    </div>
+  </div>`;
+  panel.appendChild(bCard);
+
+  // Active enchants
+  const activeEnchants = ENCHANTMENTS.filter(e=>state.enchants[e.id]>0);
+  if(activeEnchants.length>0) {
+    const eCard = document.createElement('div');
+    eCard.className='stat-card';
+    eCard.innerHTML=`<div class="card-header"><h2>✨ Active Enchantments</h2></div><div class="card-body"><div class="effect-list">${
+      activeEnchants.map(e=>{
+        const lvl = state.enchants[e.id];
+        const isNeo = e.src.includes('N');
+        return `<div class="effect-row">
+          <div class="effect-name" style="color:${isNeo?'var(--neo)':'var(--text)'}">${e.name}</div>
+          <div class="effect-val">Lvl ${lvl}</div>
+          <div class="effect-desc">${e.desc}</div>
+        </div>`;
+      }).join('')
+    }</div></div>`;
+    panel.appendChild(eCard);
+  }
+
+  // Block mining times
+  const blockCard = document.createElement('div');
+  blockCard.className='stat-card';
+  let blockTableHTML=`<div class="card-header"><h2>⏱ Mining Times (no Haste)</h2></div><div class="card-body" style="padding:0"><table class="block-table"><thead><tr><th>Block</th><th>Hardness</th><th>Base Time</th><th>With Enchants</th></tr></thead><tbody>`;
+  BLOCKS.forEach(cat=>{
+    blockTableHTML+=`<tr><td colspan="4" class="block-cat">${cat.cat}</td></tr>`;
+    cat.blocks.forEach(b=>{
+      const baseT = calcMiningTime(b.h, itemDef.id, 'wood'); // wood for "unenchanted" reference
+      const enchT = calcMiningTime(b.h, itemDef.id, state.material);
+      const isInsta = enchT==='INSTA BREAK';
+      blockTableHTML+=`<tr>
+        <td style="color:var(--text)">${b.name}</td>
+        <td style="font-family:var(--font-mono);text-align:right;color:var(--text3)">${b.h}</td>
+        <td style="font-family:var(--font-mono);text-align:right;color:var(--text2)">${calcMiningTime(b.h,itemDef.id,state.material).replace('INSTA BREAK','—')}</td>
+        <td style="font-family:var(--font-mono);text-align:right" class="${isInsta?'insta-break':enchT!==baseT?'':''}">
+          ${isInsta?'⚡ INSTA BREAK':enchT}
+        </td>
+      </tr>`;
+    });
+  });
+  blockTableHTML+=`</tbody></table></div>`;
+  blockCard.innerHTML=blockTableHTML;
+  panel.appendChild(blockCard);
+
+  const note = document.createElement('div');
+  note.className='note';
+  note.style.padding='0 0.5rem';
+  note.innerHTML='<b>Formula:</b> ticks = ceil(hardness×30 / (toolSpeed + Efficiency²+1)). Green = instant break (1 tick). Times assume correct tool type for block. Haste II potion adds +0.4 to speed. Silk Touch and Fortune do not affect mining speed.';
+  panel.appendChild(note);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init() {
+  setTab('weapon');
+}
+init();
+</script>
+</body>
+</html>
